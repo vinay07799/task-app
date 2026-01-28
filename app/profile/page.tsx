@@ -15,6 +15,11 @@ export default function Profile() {
   if (isLoading || !user) {
     return <LoadingSkeleton />;
   }
+
+  // if (!user) {
+  //   return <div>Please log in to view your profile.</div>;
+  // }
+  // console.log("User Data:", user)
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold mb-6">User Profile</h1>

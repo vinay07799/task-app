@@ -132,6 +132,28 @@ export function useAuth(): UseAuthReturn {
   useEffect(() => {
     const initAuth = async () => {
       try {
+        // Handle OAuth redirect flow: parse session from URL if present
+        // This ensures provider redirects (Google, etc.) produce a session
+        // the client can read immediately.
+        const { data: urlData, error: urlError } =
+          await supabase.auth.getSessionFromUrl({ storeSession: true });
+
+        if (urlError) {
+          console.warn("getSessionFromUrl error:", urlError);
+        }
+
+        if (urlData?.session) {
+          // Update state from the URL session and clean up the URL
+          await updateSessionState(urlData.session);
+          try {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+          } catch (e) {
+            // ignore history replace errors
+          }
+          return;
+        }
+
         const {
           data: { session },
         } = await supabase.auth.getSession();
